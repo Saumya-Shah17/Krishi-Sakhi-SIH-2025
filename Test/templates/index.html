@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Flask AJAX Table Update</title>
+    <script>
+        async function submitForm(event) {
+            event.preventDefault(); // stop normal form submit
+            const formData = new FormData(document.getElementById("userForm"));
+
+            // Send data to Flask
+            let response = await fetch("/add", {
+                method: "POST",
+                body: formData
+            });
+            let result = await response.json();
+
+            if (!result.error) {
+                // Insert new row into table
+                let table = document.getElementById("userTable");
+                let row = table.insertRow(-1);
+                row.insertCell(0).innerText = result.name;
+                row.insertCell(1).innerText = result.age;
+
+                // Reset form
+                document.getElementById("userForm").reset();
+            } else {
+                alert(result.error);
+            }
+        }
+    </script>
+</head>
+<body>
+    <h2>Enter User Details</h2>
+    <form id="userForm" onsubmit="submitForm(event)">
+        Name: <input type="text" name="name" required>
+        Age: <input type="number" name="age" required>
+        <button type="submit">Add</button>
+    </form>
+
+    <h2>User Table</h2>
+    <table border="1" cellpadding="5" id="userTable">
+        <tr>
+            <th>Name</th>
+            <th>Age</th>
+        </tr>
+    </table>
+</body>
+</html>
